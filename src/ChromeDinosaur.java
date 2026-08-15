@@ -159,7 +159,7 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
             birdArray.add(bird);
         }
         else if(placeBirdChance > .70) {
-            Block bird = new Block(birdX, dinosaurY, birdWidth, birdHeight, birdImg);
+            Block bird = new Block(birdX, dinosaurY-15, birdWidth, birdHeight, birdImg);
             birdArray.add(bird);
         }
         else if(placeBirdChance > .50) {
@@ -208,11 +208,14 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
         dinosaur.y += velocityY;
 
         if(dinosaur.y > dinosaurY) { // stop the dinosaur from going through the ground
-            dinosaur.y = dinosaurY;
-            velocityY = 0;
-            if(ducking == false){
+            if(ducking == true){
+                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight / 2);
+            }
+            else if (ducking == false) {
+                dinosaur.y = dinosaurY;
                 dinosaur.img = dinosaurImg;
             }
+            velocityY = 0;
         }
 
         //cactus
@@ -290,8 +293,8 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
             if(dinosaur.y == dinosaurY){
                 ducking = true;
                 dinosaur.img = dinoDuckImg;
-                dinosaur.y = boardHeight - (dinosaurY/2);
                 dinosaur.height = dinosaurHeight/2;
+                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight/2);
             }
         }
 
