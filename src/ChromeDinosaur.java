@@ -209,7 +209,7 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
 
         if(dinosaur.y > dinosaurY) { // stop the dinosaur from going through the ground
             if(ducking == true){
-                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight / 2);
+                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight / 2); 
             }
             else if (ducking == false) {
                 dinosaur.y = dinosaurY;
@@ -294,7 +294,7 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
                 ducking = true;
                 dinosaur.img = dinoDuckImg;
                 dinosaur.height = dinosaurHeight/2;
-                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight/2);
+                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight/2); // floor - height
             }
         }
 
