@@ -14,16 +14,15 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
     Image cactus1Img;
     Image cactus2Img;
     Image cactus3Img;
-
     Image birdImg;
     Image dinoDuckImg;
 
-    class Block {
-        int x;
-        int y;
-        int width;
-        int height; 
-        Image img;
+    abstract class Block {
+        private int x;
+        private int y;
+        private int width;
+        private int height; 
+        private Image img;
 
         Block(int x, int y, int width, int height, Image img){
             this.x = x;
@@ -32,7 +31,107 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
             this.height = height;
             this.img = img;
         }
+
+        public abstract void move();
+
+
+        static boolean collision(Block a, Block b) {
+        return a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y; 
+        // intersection of two rectangles
     }
+
+        public int getX() {
+            return this.x;
+        }
+        public int getY() {
+            return this.y;
+        }
+        public int getWidth() {
+            return this.width;
+        }
+        public int getHeight() {
+            return this.height;
+        }
+        public Image getImg() {
+            return this.img;
+        }
+
+        public void setX(int x) {
+            this.x = x;
+        }
+        public void setY(int y) {
+            this.y = y;
+        }
+        public void setWidth(int width) {
+            this.width = width;
+        }
+        public void setHeight(int height) {
+            this.height = height;
+        }
+        public void setImg(Image img) {
+            this.img = img;
+        }
+    }
+
+    class Dinosaur extends Block{
+        static int gravity = 1;
+        Dinosaur(int x, int y, int width, int height, Image img) {
+            super(x, y, width, height, img);
+        }
+
+        public void move(){
+            velocityY += gravity;
+            dinosaur.setY(dinosaur.getY() + velocityY);
+
+            if(dinosaur.getY() > dinosaurY) { // stop the dinosaur from going through the ground
+                if(ducking == true){
+                    dinosaur.setY((dinosaurY + dinosaurHeight) - (dinosaurHeight / 2)); 
+                }
+                else if (ducking == false) {
+                    dinosaur.setY(dinosaurY);
+                    dinosaur.setImg(dinosaurImg);
+                }
+                velocityY = 0;
+            }
+            score++;
+        }
+    }
+
+    class Bird extends Block  {
+
+        Bird(int x, int y, int width, int height, Image img) {
+            super(x, y, width, height, img);
+        }
+
+        public void move() {
+            this.setX(getX() + velocityX); 
+
+            if(Block.collision(dinosaur, this)) {
+                gameOver = true;
+                dinosaur.setImg(dinosaurDeadImg);
+            }
+        }
+    }
+
+    class Cactus extends Block {
+
+        Cactus(int x, int y, int width, int height, Image img) {
+            super(x, y, width, height, img);
+        }
+        public void move(){
+            this.setX(getX() + velocityX); 
+
+            if(Block.collision(dinosaur, this)){
+                gameOver = true;
+                dinosaur.setImg(dinosaurDeadImg);
+            }
+        }
+    
+    }
+
 
     // dinosaur
     int dinosaurWidth = 88;
@@ -40,7 +139,7 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
     int dinosaurX = 50;
     int dinosaurY = boardHeight - dinosaurHeight;
 
-    Block dinosaur;
+    Dinosaur dinosaur;
 
     //cactus
     int cactus1Width = 34;
@@ -50,19 +149,18 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
     int cactusHeight = 70;
     int cactusX = 700;
     int cactusY = boardHeight - cactusHeight;
-    ArrayList<Block> cactusArray;
+    ArrayList<Cactus> cactusArray;
 
     //bird
     int birdWidth = 45;
     int birdHeight = 60;
     int birdX = 700;
     int birdY =  birdHeight;
-    ArrayList<Block> birdArray;
+    ArrayList<Bird> birdArray;
 
     //physics
     int velocityX = -12; //cactus moving speed
     int velocityY = 0; // dinosaur jump speed
-    int gravity = 1;
 
     boolean gameOver = false;
     boolean ducking = false;
@@ -92,13 +190,13 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
         dinoDuckImg = new ImageIcon(getClass().getResource("./img/dino-duck.gif")).getImage();
 
         //dinosaur
-        dinosaur = new Block (dinosaurX, dinosaurY, dinosaurWidth, dinosaurHeight, dinosaurImg);
+        dinosaur = new Dinosaur (dinosaurX, dinosaurY, dinosaurWidth, dinosaurHeight, dinosaurImg);
 
         //cactus
-        cactusArray = new ArrayList<Block>();
+        cactusArray = new ArrayList<Cactus>();
 
         //bird
-        birdArray = new ArrayList<Block>();
+        birdArray = new ArrayList<Bird>();
 
 
         //game timer
@@ -131,16 +229,16 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
 
         double placeCactusChance = Math.random(); // 0 - 0.99999
         if (placeCactusChance > .90) { // 10% chance
-            Block cactus = new Block(cactusX, cactusY, cactus3Width, cactusHeight, cactus3Img);
-            cactusArray.add(cactus);
+            Block cactus = new Cactus(cactusX, cactusY, cactus3Width, cactusHeight, cactus3Img);
+            cactusArray.add((ChromeDinosaur.Cactus) cactus);
         }
         else if (placeCactusChance > .70) { // 20% chance you get cactus 2
-            Block cactus = new Block(cactusX, cactusY, cactus2Width, cactusHeight, cactus2Img);
-            cactusArray.add(cactus);
+            Block cactus = new Cactus(cactusX, cactusY, cactus2Width, cactusHeight, cactus2Img);
+            cactusArray.add((ChromeDinosaur.Cactus) cactus);
         }
         else if (placeCactusChance > .50) {
-            Block cactus = new Block (cactusX, cactusY, cactus1Width, cactusHeight, cactus1Img);
-            cactusArray.add(cactus); // 20% you get cactus
+            Block cactus = new Cactus (cactusX, cactusY, cactus1Width, cactusHeight, cactus1Img);
+            cactusArray.add((ChromeDinosaur.Cactus) cactus); // 20% you get cactus
         }
 
         if(cactusArray.size() > 10) {
@@ -155,16 +253,16 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
 
         double placeBirdChance = Math.random(); 
         if (placeBirdChance > .90) {
-            Block bird = new Block(birdX, birdY, birdWidth, birdHeight, birdImg);
-            birdArray.add(bird);
+            Block bird = new Bird(birdX, birdY, birdWidth, birdHeight, birdImg);
+            birdArray.add((ChromeDinosaur.Bird)bird);
         }
         else if(placeBirdChance > .70) {
-            Block bird = new Block(birdX, dinosaurY-15, birdWidth, birdHeight, birdImg);
-            birdArray.add(bird);
+            Block bird = new Bird(birdX, dinosaurY-15, birdWidth, birdHeight, birdImg);
+            birdArray.add((ChromeDinosaur.Bird)bird);
         }
         else if(placeBirdChance > .50) {
-            Block bird = new Block(birdX, boardHeight-birdHeight, birdWidth, birdHeight, birdImg);
-            birdArray.add(bird);
+            Block bird = new Bird(birdX, boardHeight-birdHeight, birdWidth, birdHeight, birdImg);
+            birdArray.add((ChromeDinosaur.Bird) bird);
         }
         if(birdArray.size() > 10) {
             birdArray.remove(0);
@@ -178,7 +276,7 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
 
     public void draw(Graphics g) {
         //dinosaur
-        g.drawImage(dinosaur.img, dinosaur.x, dinosaur.y, dinosaur.width, dinosaur.height, null);
+        g.drawImage(dinosaur.getImg(), dinosaur.getX(), dinosaur.getY(), dinosaur.getWidth(), dinosaur.getHeight(), null);
         //cactus
         for(int i = 0; i<cactusArray.size();i++){
             Block cactus = cactusArray.get(i);
@@ -202,59 +300,19 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
         }
     }
 
-    public void move() {
-        //dinosaur
-        velocityY += gravity;
-        dinosaur.y += velocityY;
-
-        if(dinosaur.y > dinosaurY) { // stop the dinosaur from going through the ground
-            if(ducking == true){
-                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight / 2); 
-            }
-            else if (ducking == false) {
-                dinosaur.y = dinosaurY;
-                dinosaur.img = dinosaurImg;
-            }
-            velocityY = 0;
-        }
-
-        //cactus
-        for(int i = 0; i < cactusArray.size(); i++) {
-            Block cactus = cactusArray.get(i);
-            cactus.x += velocityX;
-
-            if(collision(dinosaur, cactus)){
-                gameOver = true;
-                dinosaur.img = dinosaurDeadImg;
-            }
-        }
-
-        //bird
-        for(int i = 0; i < birdArray.size(); i++) {
-            Block bird = birdArray.get(i);
-            bird.x += velocityX;
-
-            if(collision(dinosaur, bird)) {
-                gameOver = true;
-                dinosaur.img = dinosaurDeadImg;
-            }
-        }
-
-        //score
-        score++;
-    }
-
-    boolean collision(Block a, Block b) {
-        return a.x < b.x + b.width &&
-        a.x + a.width > b.x &&
-        a.y < b.y + b.height &&
-        a.y + a.height > b.y; 
-        // intersection of two rectangles
-    }
-
     @Override
     public void actionPerformed(ActionEvent e) {
-        move();
+        dinosaur.move();
+
+        for(Cactus cactus: cactusArray) {
+            cactus.move();
+        }
+
+        for(Bird bird: birdArray){
+            bird.move();
+        }
+        
+        
         repaint(); // calls paint component!
         if(gameOver) {
             placeCactusTimer.stop();
@@ -270,14 +328,14 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
     public void keyPressed(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_SPACE) {
             //System.out.println("JUMP!");
-            if(dinosaur.y == dinosaurY) {
+            if(dinosaur.getY() == dinosaurY) {
                 velocityY = -17;
-                dinosaur.img = dinosaurJumpImg;
+                dinosaur.setImg(dinosaurJumpImg);
             }
             if (gameOver) {
                 //restart game by resetting conditions
-                dinosaur.y = dinosaurY;
-                dinosaur.img = dinosaurImg;
+                dinosaur.setY(dinosaurY);
+                dinosaur.setImg(dinosaurImg);
                 velocityY = 0;
                 cactusArray.clear();
                 birdArray.clear();
@@ -290,11 +348,11 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
         }
 
         if(e.getKeyCode() == KeyEvent.VK_S || e.getKeyCode() == KeyEvent.VK_KP_DOWN) {
-            if(dinosaur.y == dinosaurY){
+            if(dinosaur.getY() == dinosaurY){
                 ducking = true;
-                dinosaur.img = dinoDuckImg;
-                dinosaur.height = dinosaurHeight/2;
-                dinosaur.y = (dinosaurY + dinosaurHeight) - (dinosaurHeight/2); // floor - height
+                dinosaur.setImg(dinoDuckImg);
+                dinosaur.setHeight(dinosaurHeight/2);
+                dinosaur.setY((dinosaurY + dinosaurHeight) - (dinosaurHeight/2)); // floor - height
             }
         }
 
@@ -304,9 +362,9 @@ public class ChromeDinosaur extends JPanel implements ActionListener, KeyListene
     public void keyReleased(KeyEvent e) { 
         if(e.getKeyCode() == KeyEvent.VK_S || e.getKeyCode() == KeyEvent.VK_KP_DOWN) {
             ducking = false;
-            dinosaur.img = dinosaurImg;
-            dinosaur.height = dinosaurHeight;
-            dinosaur.y = dinosaurY;
+            dinosaur.setImg(dinosaurImg);
+            dinosaur.setHeight(dinosaurHeight);
+            dinosaur.setY(dinosaurY);
         }
     }
 }
