@@ -1,17 +1,15 @@
-package src;
+import java.awt.*;
+import java.awt.event.*; // these two are for jpanel
+import java.util.ArrayList; // stores all characters in game.
+import javax.swing.*;
 
 public class Bird extends Block  {
-
+        int velocityX = -12;
         Bird(int x, int y, int width, int height, Image img) {
             super(x, y, width, height, img);
         }
 
         public void move() {
             this.setX(getX() + velocityX); 
-
-            if(Block.collision(dinosaur, this)) {
-                gameOver = true;
-                dinosaur.setImg(dinosaurDeadImg);
-            }
         }
     }
